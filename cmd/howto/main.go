@@ -45,7 +45,7 @@ func run() int {
 	ctx, stopSignals := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stopSignals()
 
-	shell := prompt.Shell(os.Getenv)
+	shell := runner.ShellPath(os.Getenv("SHELL"))
 	client := llm.New(cfg.URL, cfg.Token)
 	var command string
 	var interactive bool
@@ -85,7 +85,7 @@ func run() int {
 
 	// From here on, Ctrl-C belongs to the command.
 	stopSignals()
-	code, err := runner.Run(runner.ShellPath(shell), command, runner.Options{
+	code, err := runner.Run(shell, command, runner.Options{
 		Sudo:        choice == ui.ExecuteSudo,
 		Interactive: interactive,
 	})

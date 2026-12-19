@@ -62,12 +62,16 @@ func TestSystem(t *testing.T) {
 	}
 }
 
-func TestShell(t *testing.T) {
-	if got := Shell(func(string) string { return "" }); got != "/bin/sh" {
-		t.Errorf("fallback: got %q", got)
+func TestSystemChaining(t *testing.T) {
+	tests := []struct{ shell, want string }{
+		{"/bin/zsh", "with && or pipes."},
+		{"pwsh.exe", "with && or pipes."},
+		{"powershell.exe", "with ; or pipes ("},
 	}
-	if got := Shell(func(string) string { return "/bin/zsh" }); got != "/bin/zsh" {
-		t.Errorf("got %q", got)
+	for _, tt := range tests {
+		if got := System("windows", tt.shell); !strings.Contains(got, tt.want) {
+			t.Errorf("%s: system prompt lacks %q:\n%s", tt.shell, tt.want, got)
+		}
 	}
 }
 

@@ -13,7 +13,7 @@
 - **Works with any OpenAI-compatible endpoint** — local or hosted; the model can be detected automatically.
 - **Nice terminal UI** — a spinner while waiting, the command highlighted in a box, colors that adapt to light and dark terminals. Respects [`NO_COLOR`](https://no-color.org).
 - **Script-friendly** — `howto`'s own output goes to stderr; stdout carries only the command's output. The command's exit status becomes `howto`'s exit status.
-- **Single static binary** — no runtime, no dependencies. macOS and Linux, amd64 and arm64.
+- **Single static binary** — no runtime, no dependencies. macOS, Linux and Windows, amd64 and arm64.
 
 ## Installation
 
@@ -36,6 +36,8 @@ tar -xzf howto_*_darwin_arm64.tar.gz
 mv howto /usr/local/bin/
 ```
 
+On Windows, download the `.zip`, unpack it and put `howto.exe` in a folder on your `PATH`.
+
 ### With Go
 
 Requires [Go](https://go.dev) 1.27 or newer. The binary lands in `$(go env GOPATH)/bin`, usually `~/go/bin`:
@@ -53,6 +55,12 @@ make build
 cp bin/howto /usr/local/bin/
 ```
 
+On Windows, without `make`:
+
+```powershell
+go build -o bin/howto.exe ./cmd/howto
+```
+
 ## Quick start
 
 Point `howto` at an endpoint, for example a local Ollama:
@@ -60,6 +68,13 @@ Point `howto` at an endpoint, for example a local Ollama:
 ```sh
 export HOWTO_LLM_URL=http://localhost:11434/v1
 export HOWTO_LLM_MODEL=llama3.1   # optional: defaults to the first model the endpoint lists
+```
+
+In PowerShell:
+
+```powershell
+$env:HOWTO_LLM_URL = 'http://localhost:11434/v1'
+$env:HOWTO_LLM_MODEL = 'llama3.1'
 ```
 
 Then ask:
@@ -70,7 +85,7 @@ howto list all processes listening on a TCP port
 howto convert every .png in this folder to .jpg
 ```
 
-Put the `export` lines in your shell profile (`~/.zshrc`, `~/.bashrc`) to keep the configuration.
+Put the `export` lines in your shell profile (`~/.zshrc`, `~/.bashrc`), or the `$env:` lines in your PowerShell `$PROFILE`, to keep the configuration.
 
 ## Configuration
 
@@ -98,14 +113,16 @@ Other environment variables:
 | Variable | Effect |
 |---|---|
 | `NO_COLOR` | Turns off colors and syntax highlighting. |
-| `SHELL` | Shell named to the model and used to run the command (`/bin/sh` if unset). |
+| `SHELL` | Shell named to the model and used to run the command: a POSIX-style shell or PowerShell. If unset or not found: `/bin/sh`; on Windows `pwsh`, or `powershell` if PowerShell 7 is not installed. |
 
 ## How it works
 
 1. Your description is sent to `<url>/chat/completions` together with a system prompt naming your OS and shell. The model is asked to reply with a single command only.
 2. Code fences or backticks the model adds anyway are stripped. If the request can't be expressed as a shell command, `howto` says so instead of guessing.
 3. The command is shown with a menu: pick *Execute*, *Execute with sudo* or *Nevermind* with the arrow keys (or `j`/`k`) and press Enter. Esc and Ctrl-C cancel.
-4. The command runs in your shell (`$SHELL -c`) with your terminal attached. Ctrl-C goes to the command. If it needs a function or alias from your shell's startup file — `nvm`, `conda activate`, `sdk` — the model marks it, the question reads *Execute this command? (interactive mode)*, and `howto` runs it in an interactive shell (`$SHELL -i -c`) instead, which loads `~/.zshrc` or `~/.bashrc` first. Ordinary commands skip that, so they start without the delay.
+4. The command runs in your shell (`$SHELL -c`) with your terminal attached. Ctrl-C goes to the command. If it needs a function or alias from your shell's startup file — `nvm`, `conda activate`, `sdk` — the model marks it, the question reads *Execute this command? (interactive mode)*, and `howto` runs it in an interactive shell (`$SHELL -i -c`) instead, which loads `~/.zshrc` or `~/.bashrc` first. Ordinary commands skip that, so they start without the delay. In PowerShell, "interactive mode" means that your `$PROFILE` is loaded.
+
+*Execute with sudo* needs a `sudo` command. On Windows that is [Sudo for Windows](https://learn.microsoft.com/windows/advanced-settings/sudo/), which has to be enabled in the system settings first.
 
 When stdin is not a terminal, `howto` reads a whole line instead: `y`/`yes` executes, `s`/`sudo` executes with sudo, anything else cancels. When stderr is not a terminal, the spinner, box and colors are left out.
 
@@ -114,7 +131,7 @@ When stdin is not a terminal, `howto` reads a whole line instead: `y`/`yes` exec
 | Situation | Status |
 |---|---|
 | Command executed | the command's exit status (with sudo: sudo's exit status) |
-| Command killed by a signal | 128 + signal number (130 for Ctrl-C) |
+| Command killed by a signal | 128 + signal number (130 for Ctrl-C); on Windows whatever the shell reports (1 for Ctrl-C in PowerShell) |
 | Ctrl-C while waiting for the model | 130 |
 | Not confirmed | 0 |
 | Endpoint, model or response error | 1 |

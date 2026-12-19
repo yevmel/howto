@@ -30,6 +30,8 @@ type UI struct {
 func New(out *os.File, getenv func(string) string) *UI {
 	fd := int(out.Fd())
 	tty := term.IsTerminal(fd)
+	// Older Windows consoles print escape sequences literally unless asked to interpret them.
+	_, _ = termenv.EnableVirtualTerminalProcessing(termenv.NewOutput(out))
 	r := lipgloss.NewRenderer(out)
 	if !tty || getenv("NO_COLOR") != "" {
 		r.SetColorProfile(termenv.Ascii)
