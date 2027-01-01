@@ -20,4 +20,4 @@ snapshot:
 	goreleaser release --snapshot --clean
 
 clean:
-	rm -rf bin dist
+	rm -rf bin dist THIRD-PARTY-LICENSE

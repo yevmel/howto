@@ -164,3 +164,5 @@ Releases are built by GoReleaser from a version tag:
 git tag v1.0.0
 goreleaser release --clean
 ```
+
+Each archive includes a `THIRD-PARTY-LICENSE` file with the licenses of all bundled dependencies. [`scripts/third-party-license.sh`](scripts/third-party-license.sh) generates it during the release.

@@ -2,6 +2,10 @@ version: 2
 
 project_name: howto
 
+before:
+  hooks:
+    - ./scripts/third-party-license.sh
+
 builds:
   - main: ./cmd/howto
     binary: howto
@@ -19,6 +23,11 @@ archives:
       - goos: windows
         formats: [zip]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    # Setting files replaces the defaults, so LICENSE and README.md are listed too.
+    files:
+      - LICENSE
+      - README.md
+      - THIRD-PARTY-LICENSE
 
 checksum:
   name_template: checksums.txt
